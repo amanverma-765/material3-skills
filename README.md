@@ -1,34 +1,75 @@
+<div align="center">
+
 # material3-components
 
-An always-current source of truth for **Material 3 (Material You) components** in **Jetpack Compose**
-and **Compose Multiplatform**, built for AI coding agents. It answers, from live upstream API files
-(not stale training data):
+**A live, version-aware source of truth for Material 3 components in Jetpack Compose & Compose Multiplatform — built for AI coding agents.**
 
-- Does `<component>` exist, and is it in Android Compose, Compose Multiplatform, or both?
-- Is it usable in **my project's** pinned `material3` version, or only in a newer alpha?
-- What's its exact current signature, KDoc, `@OptIn`, a real usage example, and Gradle coordinate?
+Stops agents from hallucinating Material 3 APIs. Answers from the real upstream signature files, gated to *your* project's pinned version.
 
-## Quick start
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE.txt)
+[![Python 3.8+](https://img.shields.io/badge/Python-3.8+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
+![No dependencies](https://img.shields.io/badge/deps-stdlib_only-success.svg)
+![Agent Skill](https://img.shields.io/badge/Agent-Skill-8A2BE2.svg)
+[![Install: npx skills](https://img.shields.io/badge/install-npx_skills-black.svg)](https://github.com/vercel-labs/skills)
+
+</div>
+
+---
+
+## Why
+
+The Material 3 Compose library moves on a ~2-week alpha cadence, and that breaks answers from memory:
+
+- **Components ship on Android months before Compose Multiplatform.** Suggesting one that isn't in CMP yet wastes a KMP dev's time.
+- **APIs churn** — experimental → stable, params added, signatures change.
+- **Training data is stale** — guessing produces hallucinated components, wrong parameters, and wrong version gating.
+
+This skill answers from **live upstream truth**: the machine-readable `signature-format 4.0` API files that androidx *and* the JetBrains CMP fork publish, diffed to reveal exactly what exists where — then checked against the version *your* Gradle files actually pin.
+
+## Install
+
+Works with any agent, via the [`npx skills`](https://github.com/vercel-labs/skills) package manager (supports Claude Code, Cursor, Codex, Cline, Windsurf, opencode, and 60+ more):
 
 ```bash
-python3 scripts/m3.py status                 # is the cache fresh? (ships pre-populated)
-python3 scripts/m3.py resolve                 # what versions does this project pin?
-python3 scripts/m3.py component Button         # full detail, gated to the project's version
-python3 scripts/m3.py census --describe        # all components + a one-line description each
-python3 scripts/m3.py census --only-cmp-missing   # Android components not in CMP yet
-python3 scripts/m3.py refresh                  # regenerate from upstream (needs network)
+# Interactively pick which agents to install into
+npx skills add amanverma-765/material3-skills
+
+# Target specific agents
+npx skills add amanverma-765/material3-skills -a cursor -a codex -a claude-code
+
+# Every agent on your machine, installed globally (~/<agent>/skills/)
+npx skills add amanverma-765/material3-skills -a '*' -g
 ```
 
-Add `--format json` to any query command for machine-readable output. Requires only **Python 3.8+**
-(standard library only — no `pip install`).
+Manage it like any package: `npx skills list`, `npx skills update material3-components`, `npx skills remove material3-components`.
 
-## How it stays current
+<details>
+<summary><b>Manual install (no npx)</b></summary>
 
-`refresh` rebuilds `data/` from the androidx and JetBrains-CMP-fork `signature-format 4.0` API files,
-diffs them, pulls the JetBrains published versions from Maven Central, and extracts KDoc + real
-`@sample` examples. API churn becomes "re-run refresh," never "rewrite the skill." The `data/` cache
-is committed (~1.7MB) so lookups work offline out of the box; pins older than the cached stable are
-verified against their own frozen api file, fetched on demand.
+It's a self-contained folder — clone it into any agent's skills directory:
+
+```bash
+git clone https://github.com/amanverma-765/material3-skills ~/.claude/skills/material3-components
+# or ~/.cursor/skills/, ~/.codex/skills/, etc.
+```
+
+Requires only **Python 3.8+** (standard library — no `pip install`).
+</details>
+
+## Usage
+
+The skill is a single CLI. Any agent with a shell can drive it; add `--format json` to any query for machine-readable output.
+
+```bash
+python3 scripts/m3.py status                    # is the cache fresh? (ships pre-populated)
+python3 scripts/m3.py resolve                    # what material3 / CMP versions does THIS project pin?
+python3 scripts/m3.py component Button           # full detail, gated to the project's version
+python3 scripts/m3.py census --describe          # every component + a one-line description
+python3 scripts/m3.py census --only-cmp-missing  # Android components not in Compose Multiplatform yet
+python3 scripts/m3.py refresh                    # regenerate data/ from upstream (needs network)
+```
+
+A `component` lookup returns: availability across Android/CMP × stable/preview, a verdict for the project's pinned version, the current Kotlin signature(s), the required `@OptIn`, KDoc, a real compilable `@sample`, and the Gradle coordinate.
 
 ## The two coordinates (don't mix them)
 
@@ -39,10 +80,13 @@ verified against their own frozen api file, fetched on demand.
 
 `component` prints both; the project verdict picks the right one automatically.
 
+## How it stays current
+
+`refresh` rebuilds `data/` from the androidx and JetBrains-CMP-fork API files, diffs them, pulls published versions from Maven Central, and extracts KDoc + real `@sample` examples. **API churn becomes "re-run refresh," never "rewrite the skill."** The `data/` cache is committed (~1.7 MB) so lookups work offline out of the box; a pin older than the cached stable is verified against its own frozen API file, fetched on demand.
+
 ## Portability
 
-It's a plain CLI: any agent with a shell (Claude Code, Cursor, Cline, Windsurf, Aider, a CI job) can
-call it and parse `--format json`. No skill runtime required.
+No skill runtime required — it's a plain CLI. Claude Code, Cursor, Cline, Windsurf, Aider, opencode, or a CI job can all call `python3 scripts/m3.py component <Name> --format json` and parse the result.
 
 ## Layout
 
@@ -52,7 +96,7 @@ scripts/m3.py         single CLI entrypoint
 scripts/lib/*.py      engine: registry, fetch, apiparse, matrix, kdoc, samples, snippet, gradle, ...
 data/                 committed cache (regenerated by `refresh`)
 references/*.md       data sources, artifact family, API format, versioning rules
-tests/                offline unit tests  (python3 tests/run_tests.sh)
+tests/                offline unit tests
 evals/evals.json      skill evaluation prompts
 ```
 
@@ -64,5 +108,4 @@ tests/run_tests.sh        # or: python3 -m unittest discover -s tests
 
 ## Data & license
 
-Component data derives from the Android Open Source Project (Apache-2.0). See `references/` for exact
-sources.
+Component data derives from the Android Open Source Project (Apache-2.0). See [`references/`](./references) for exact sources, and [`LICENSE.txt`](./LICENSE.txt).
