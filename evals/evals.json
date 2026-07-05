@@ -1,0 +1,50 @@
+{
+  "skill_name": "material3-components",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I'm building a Kotlin Multiplatform app and my gradle/libs.versions.toml pins material3 to 1.3.1. I want to add one of those new Material 3 loading spinners (LoadingIndicator). Can I actually use it in my project, and if so show me how? If not, what do I need to change?",
+      "expected_output": "Reports that LoadingIndicator is preview-only (1.5.0-alpha) and experimental, so it is NOT available in stable 1.3.1; explains the user must move to an alpha and add the @OptIn(ExperimentalMaterial3ExpressiveApi::class); also flags CMP availability. Does not hand over code that won't compile on 1.3.1.",
+      "files": [],
+      "expectations": [
+        "Correctly states LoadingIndicator is not in stable 1.3.1",
+        "Identifies it as experimental and names the @OptIn annotation",
+        "Mentions it is preview/alpha-only and gives the alpha version",
+        "Uses the skill's resolve + component commands rather than guessing"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "List the Material 3 Compose components that exist for Android but are NOT available in Compose Multiplatform yet. I need to know what to avoid in my shared KMP UI module.",
+      "expected_output": "Runs census --only-cmp-missing and returns the Android-only components (e.g. recent additions absent from the CMP fork), rather than answering from memory.",
+      "files": [],
+      "expectations": [
+        "Uses census --only-cmp-missing",
+        "Returns actual component names from the live cache",
+        "Does not fabricate a list from training data"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "What's the current API for the Material 3 Button in Jetpack Compose? I keep getting the parameters wrong. Give me the exact signature and a working example.",
+      "expected_output": "Returns Button's current Kotlin signature(s) with correct params/defaults, the KDoc-derived param descriptions, and the real @sample usage example, plus the Gradle coordinate.",
+      "files": [],
+      "expectations": [
+        "Shows the current Button signature with named params and defaults",
+        "Includes a compilable usage example (prefers the real @sample)",
+        "Sourced from the skill, not recalled from memory"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Is NavigationSuiteScaffold available in Compose Multiplatform, or is it Android-only? And which artifact/version do I need?",
+      "expected_output": "Uses component/search to report NavigationSuiteScaffold's availability across Android/CMP and stable/preview, and names the material3-adaptive-navigation-suite artifact and version.",
+      "files": [],
+      "expectations": [
+        "Reports CMP vs Android availability for NavigationSuiteScaffold",
+        "Names the correct artifact (material3-adaptive-navigation-suite)",
+        "Anchors to a concrete version"
+      ]
+    }
+  ]
+}
